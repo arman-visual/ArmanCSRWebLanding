@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSR Interior Design Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para las gráficas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; }
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #0d9488;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .card-hover:hover { transform: translateY(-2px); transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- HEADER -->
+    <header class="bg-white sticky top-0 z-50 border-b border-slate-200 px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-teal-600 rounded-lg flex items-center justify-center text-white font-bold shadow-md">
+                CSR
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-slate-900 leading-tight">Interior Design Partner</h1>
+                <p class="text-xs text-slate-500 uppercase tracking-wide">Panel de Sostenibilidad Corporativa</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div id="status-badge" class="px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-2 bg-orange-100 text-orange-700 transition-colors duration-300">
+                <span id="status-dot" class="w-2 h-2 rounded-full bg-orange-500"></span>
+                <span id="status-text">Estado: Huella Activa</span>
+            </div>
+            <button class="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition hidden md:block">
+                Conectar Wallet
+            </button>
+        </div>
+    </header>
+
+    <main class="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+
+        <!-- WELCOME & CONTROLS -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div class="md:col-span-8">
+                <h2 class="text-2xl font-light text-slate-600 mb-2">
+                    Hola, <span class="font-bold text-slate-900">Equipo de Diseño</span>
+                </h2>
+                <p class="text-slate-500 max-w-2xl text-sm md:text-base">
+                    Visualiza en tiempo real cómo vuestros proyectos de interiorismo pueden pasar de generar residuos costosos a generar recursos valiosos mediante la economía circular certificada.
+                </p>
+            </div>
+            
+            <!-- CONTROLS -->
+            <div class="md:col-span-4 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <div class="space-y-5">
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-xs font-bold uppercase text-slate-500 tracking-wider">Proyectos al mes</label>
+                            <span id="display-projects" class="text-sm font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded">4</span>
+                        </div>
+                        <input type="range" min="1" max="20" value="4" id="input-projects" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer slider-thumb">
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-xs font-bold uppercase text-slate-500 tracking-wider">Residuo Plástico (kg/proy)</label>
+                            <span id="display-plastic" class="text-sm font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded">15 kg</span>
+                        </div>
+                        <input type="range" min="5" max="50" value="15" id="input-plastic" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer slider-thumb">
+                        <p class="text-[10px] text-slate-400 mt-2 flex items-center gap-1">
+                            <i data-lucide="info" class="w-3 h-3"></i> Incluye: Embalajes, protectores, envoltorios.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- METRICS CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Card 1: Risk -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 border-l-4 border-l-orange-500 relative overflow-hidden card-hover group">
+                <i data-lucide="trash-2" class="absolute right-[-20px] top-[-20px] w-32 h-32 text-slate-900 opacity-5 group-hover:opacity-10 transition-opacity"></i>
+                <div class="flex items-start justify-between mb-4">
+                    <div class="p-3 bg-orange-50 rounded-lg text-orange-600"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
+                    <span class="text-[10px] font-bold text-orange-600 bg-orange-100 px-2 py-1 rounded uppercase">Riesgo Actual</span>
+                </div>
+                <h3 id="val-footprint" class="text-3xl font-bold text-slate-800 mb-1">0 kg</h3>
+                <p class="text-sm text-slate-500 font-medium">Huella Anual de Plástico</p>
+                <div class="mt-4 text-xs text-slate-400 border-t border-slate-100 pt-3">
+                    Equivale a <span id="val-bottles" class="font-bold">0</span> botellas en vertedero.
+                </div>
+            </div>
+
+            <!-- Card 2: Solution -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 border-l-4 border-l-blue-500 relative overflow-hidden card-hover group">
+                <i data-lucide="droplet" class="absolute right-[-20px] top-[-20px] w-32 h-32 text-slate-900 opacity-5 group-hover:opacity-10 transition-opacity"></i>
+                <div class="flex items-start justify-between mb-4">
+                    <div class="p-3 bg-blue-50 rounded-lg text-blue-600"><i data-lucide="droplet" class="w-6 h-6"></i></div>
+                    <span class="text-[10px] font-bold text-blue-600 bg-blue-100 px-2 py-1 rounded uppercase">Valor Creado</span>
+                </div>
+                <h3 id="val-oil" class="text-3xl font-bold text-slate-800 mb-1">0 L</h3>
+                <p class="text-sm text-slate-500 font-medium">Bio-Aceite Avanzado</p>
+                <div class="mt-4 text-xs text-slate-400 border-t border-slate-100 pt-3">
+                    Materia prima para partners como <strong>Shell</strong>.
+                </div>
+            </div>
+
+            <!-- Card 3: Asset -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 border-l-4 border-l-teal-500 relative overflow-hidden card-hover group">
+                <i data-lucide="shield-check" class="absolute right-[-20px] top-[-20px] w-32 h-32 text-slate-900 opacity-5 group-hover:opacity-10 transition-opacity"></i>
+                <div class="flex items-start justify-between mb-4">
+                    <div class="p-3 bg-teal-50 rounded-lg text-teal-600"><i data-lucide="shield-check" class="w-6 h-6"></i></div>
+                    <span class="text-[10px] font-bold text-teal-600 bg-teal-100 px-2 py-1 rounded uppercase">Activo Digital</span>
+                </div>
+                <h3 id="val-credits" class="text-3xl font-bold text-slate-800 mb-1">0 CSR</h3>
+                <p class="text-sm text-slate-500 font-medium">Créditos (Blockchain)</p>
+                <div class="mt-4 text-xs text-slate-400 border-t border-slate-100 pt-3">
+                    Certificación <strong>Plastic Neutral</strong>.
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS & CONTENT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <!-- Tab Headers -->
+            <div class="flex border-b border-slate-100 overflow-x-auto">
+                <button onclick="switchTab('impact')" id="tab-btn-impact" class="px-6 py-4 text-sm font-medium transition-colors border-b-2 border-teal-600 text-teal-700 bg-teal-50/50 whitespace-nowrap">
+                    Gráfico de Neutralidad
+                </button>
+                <button onclick="switchTab('partners')" id="tab-btn-partners" class="px-6 py-4 text-sm font-medium transition-colors text-slate-500 hover:text-slate-700 border-b-2 border-transparent whitespace-nowrap">
+                    Validación Industrial
+                </button>
+                <button onclick="switchTab('monetization')" id="tab-btn-monetization" class="px-6 py-4 text-sm font-medium transition-colors text-slate-500 hover:text-slate-700 border-b-2 border-transparent whitespace-nowrap">
+                    Tu Beneficio (Amplivo)
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6 min-h-[350px]">
+                
+                <!-- IMPACT TAB -->
+                <div id="content-impact" class="block animate-fade-in">
+                    <h4 class="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i> Proyección: Convertirse en Estudio "Plastic Neutral"
+                    </h4>
+                    <div class="h-[300px] w-full">
+                        <canvas id="impactChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- PARTNERS TAB -->
+                <div id="content-partners" class="hidden animate-fade-in">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center h-full">
+                        <div class="space-y-4">
+                            <h4 class="text-lg font-bold text-slate-800">No es solo "reciclar", es industria.</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">
+                                Utilizamos <strong>Pirólisis</strong> para convertir el plástico de vuelta en petróleo. Esto cierra el ciclo económico real, transformando un pasivo ambiental en un activo energético.
+                            </p>
+                            <ul class="space-y-3 mt-4">
+                                <li class="flex items-center gap-3 text-sm text-slate-700 bg-slate-50 p-2 rounded-lg">
+                                    <div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-xs">✓</div>
+                                    <span>Certificación <strong>ISCC PLUS</strong> (Auditoría Global)</span>
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-slate-700 bg-slate-50 p-2 rounded-lg">
+                                    <div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-xs">✓</div>
+                                    <span>Partner: <strong>Shell Chemicals</strong> (Off-taker)</span>
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-slate-700 bg-slate-50 p-2 rounded-lg">
+                                    <div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-xs">✓</div>
+                                    <span>Registro en <strong>Blockchain</strong> (Transparencia)</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-100 rounded-xl p-8 flex flex-col items-center justify-center gap-8 border border-slate-200 h-full">
+                            <div class="flex flex-col gap-6 w-full max-w-xs">
+                                <div class="bg-white p-4 rounded-lg shadow-sm flex items-center gap-3 justify-center">
+                                    <i data-lucide="globe" class="text-slate-800 w-6 h-6"></i>
+                                    <span class="font-bold text-xl text-slate-800 tracking-tight">CORSAIR</span>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm flex items-center gap-3 justify-center">
+                                    <i data-lucide="droplet" class="text-red-600 w-6 h-6"></i>
+                                    <span class="font-bold text-xl text-slate-800 tracking-tight">Shell Chemicals</span>
+                                </div>
+                            </div>
+                            <div class="text-xs text-center text-slate-500">
+                                Plantas operativas en Tailandia y Finlandia. <br>Expansión global en curso.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MONETIZATION TAB -->
+                <div id="content-monetization" class="hidden animate-fade-in">
+                    <div class="flex flex-col md:flex-row gap-6 h-full">
+                        <div class="flex-1 space-y-4">
+                            <div class="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-bold mb-2">
+                                OPORTUNIDAD AMPLIVO
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-800">Convierte la Sostenibilidad en Ingresos</h4>
+                            <p class="text-slate-600 text-sm">
+                                Al igual que vosotros, otros estudios y proveedores necesitan certificar su neutralidad. Al unirte a la red, obtienes comisiones por cada kilo de plástico que tu red ayuda a retirar.
+                            </p>
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div class="p-4 bg-slate-50 rounded-lg border border-slate-100 text-center">
+                                    <span class="block text-3xl font-bold text-slate-800">20%</span>
+                                    <span class="text-xs text-slate-500 font-semibold uppercase">Bonus Directo</span>
+                                </div>
+                                <div class="p-4 bg-slate-50 rounded-lg border border-slate-100 text-center">
+                                    <span class="block text-3xl font-bold text-slate-800">∞</span>
+                                    <span class="text-xs text-slate-500 font-semibold uppercase">Bonus Infinito</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-1 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-8 text-white flex flex-col justify-between shadow-lg">
+                            <div>
+                                <i data-lucide="award" class="text-yellow-400 mb-4 w-10 h-10"></i>
+                                <h5 class="font-bold text-xl mb-2">Certificado "Plastic Neutral"</h5>
+                                <p class="text-slate-300 text-sm leading-relaxed">
+                                    Un distintivo de alto valor para tus clientes de lujo que valoran la sostenibilidad real. Diferénciate de la competencia.
+                                </p>
+                            </div>
+                            <button class="mt-6 w-full py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg font-bold text-sm transition flex items-center justify-center gap-2 backdrop-blur-sm">
+                                Ver Ejemplo de Certificado <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- FOOTER CTA -->
+        <div class="text-center pt-8 pb-12">
+            <p class="text-slate-400 text-xs mb-4">
+                Datos basados en informes oficiales de Corsair Group Intl. & Amplivo Compensation Plan May 2024.
+            </p>
+            <button class="bg-teal-600 text-white px-8 py-4 rounded-full font-bold shadow-lg shadow-teal-600/30 hover:bg-teal-700 hover:scale-105 transition-all transform flex items-center gap-2 mx-auto">
+                <i data-lucide="leaf" class="w-5 h-5"></i>
+                Iniciar Plan de Compensación
+            </button>
+        </div>
+
+    </main>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // State Variables
+        let projects = 4;
+        let plastic = 15;
+        let chartInstance = null;
+
+        // DOM Elements
+        const sliderProjects = document.getElementById('input-projects');
+        const sliderPlastic = document.getElementById('input-plastic');
+        const displayProjects = document.getElementById('display-projects');
+        const displayPlastic = document.getElementById('display-plastic');
+        
+        const elFootprint = document.getElementById('val-footprint');
+        const elOil = document.getElementById('val-oil');
+        const elCredits = document.getElementById('val-credits');
+        const elBottles = document.getElementById('val-bottles');
+
+        // Tab Switching Logic
+        function switchTab(tabName) {
+            // Hide all content
+            document.getElementById('content-impact').classList.add('hidden');
+            document.getElementById('content-partners').classList.add('hidden');
+            document.getElementById('content-monetization').classList.add('hidden');
+            
+            // Reset Buttons
+            const buttons = ['impact', 'partners', 'monetization'];
+            buttons.forEach(btn => {
+                const el = document.getElementById(`tab-btn-${btn}`);
+                el.classList.remove('border-teal-600', 'text-teal-700', 'bg-teal-50/50');
+                el.classList.add('text-slate-500', 'border-transparent');
+            });
+
+            // Show selected
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            
+            // Highlight button
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('text-slate-500', 'border-transparent');
+            activeBtn.classList.add('border-teal-600', 'text-teal-700', 'bg-teal-50/50');
+        }
+
+        // Update Calculations
+        function updateDashboard() {
+            projects = parseInt(sliderProjects.value);
+            plastic = parseInt(sliderPlastic.value);
+
+            // Update text displays
+            displayProjects.textContent = projects;
+            displayPlastic.textContent = plastic + ' kg';
+
+            // Math
+            const yearlyPlastic = projects * plastic * 12;
+            const oil = Math.round(yearlyPlastic * 0.9); // 90% efficiency
+            const credits = yearlyPlastic * 10; // 10 credits per kg
+            const bottles = yearlyPlastic * 50; // Approx 50 bottles per kg (20g bottle)
+
+            // Update Cards with animation effect (simple text replace)
+            elFootprint.textContent = yearlyPlastic.toLocaleString() + ' kg';
+            elOil.textContent = oil.toLocaleString() + ' L';
+            elCredits.textContent = credits.toLocaleString() + ' CSR';
+            elBottles.textContent = bottles.toLocaleString();
+
+            updateChart(yearlyPlastic);
+        }
+
+        // Chart Logic
+        function initChart() {
+            const ctx = document.getElementById('impactChart').getContext('2d');
+            
+            // Create Gradient
+            const gradientFootprint = ctx.createLinearGradient(0, 0, 0, 300);
+            gradientFootprint.addColorStop(0, 'rgba(249, 115, 22, 0.5)'); // Orange
+            gradientFootprint.addColorStop(1, 'rgba(249, 115, 22, 0.0)');
+
+            const gradientOffset = ctx.createLinearGradient(0, 0, 0, 300);
+            gradientOffset.addColorStop(0, 'rgba(13, 148, 136, 0.5)'); // Teal
+            gradientOffset.addColorStop(1, 'rgba(13, 148, 136, 0.0)');
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2024', '2025', '2026', '2027'],
+                    datasets: [
+                        {
+                            label: 'Huella de Plástico',
+                            data: [0, 0, 0, 0], // Will be updated
+                            borderColor: '#f97316', // Orange-500
+                            backgroundColor: gradientFootprint,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Compensación CSR',
+                            data: [0, 0, 0, 0], // Will be updated
+                            borderColor: '#0d9488', // Teal-600
+                            backgroundColor: gradientOffset,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            titleColor: '#1e293b',
+                            bodyColor: '#475569',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: { display: false, beginAtZero: true },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function updateChart(baseFootprint) {
+            if (!chartInstance) return;
+
+            // Simulation Data
+            const f24 = baseFootprint;
+            const f25 = baseFootprint * 1.1;
+            const f26 = baseFootprint * 1.2;
+            const f27 = baseFootprint * 1.3;
+
+            const o24 = baseFootprint * 0.2; // 20% offset start
+            const o25 = baseFootprint * 0.8; // Ramp up
+            const o26 = baseFootprint * 1.2; // Neutral achieved
+            const o27 = baseFootprint * 1.5; // Positive impact
+
+            chartInstance.data.datasets[0].data = [f24, f25, f26, f27];
+            chartInstance.data.datasets[1].data = [o24, o25, o26, o27];
+            chartInstance.update();
+        }
+
+        // Event Listeners
+        sliderProjects.addEventListener('input', updateDashboard);
+        sliderPlastic.addEventListener('input', updateDashboard);
+
+        // Init
+        initChart();
+        updateDashboard();
+
+    </script>
+</body>
+</html>
